@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Різдвяна скринька</title>
+<meta name="claude:search" content="Проста різдвяна сторінка українською: відлік днів до Різдва, ялинка з гірляндою, що вмикається кнопкою, генератор побажань, сніг і список подарунків. Кольори лише червоний, зелений і білий.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marck+Script&family=Nunito:wght@400;700&display=swap">
+<style>
+:root{--bg:#fff;--card:#f1f8f1;--text:#12381a;--red:#c62828;--green:#1b5e20;--line:#cfe5cf;--on-red:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c2e14;--card:#12401c;--text:#fff;--line:#2c6a38;--green:#2e7d32}}
+:root[data-theme="dark"]{--bg:#0c2e14;--card:#12401c;--text:#fff;--line:#2c6a38;--green:#2e7d32}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Nunito,system-ui,sans-serif;line-height:1.55}
+.hero{position:relative;background:#1b5e20;color:#fff;text-align:center;padding:56px 20px 48px;overflow:hidden;border-bottom:8px solid #c62828}
+#snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hero>*:not(canvas){position:relative}
+h1{font-family:"Marck Script",cursive,serif;font-size:clamp(2.6rem,9vw,4.6rem);margin:0 0 8px;font-weight:400}
+.hero p{margin:0 auto;max-width:34ch;font-size:1.1rem}
+main{max-width:860px;margin:0 auto;padding:28px 16px 48px;display:grid;gap:20px}
+section{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:22px}
+h2{font-family:"Marck Script",cursive,serif;font-weight:400;font-size:2rem;margin:0 0 12px;color:var(--red)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) h2{color:#fff}}
+.count{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;text-align:center}
+.count div{background:var(--red);color:#fff;border-radius:12px;padding:12px 4px}
+.count b{display:block;font-size:2rem;line-height:1.1}
+.count span{font-size:.85rem}
+button{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:999px;padding:10px 20px;background:var(--red);color:#fff}
+button.g{background:var(--green)}
+button:hover{filter:brightness(1.12)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.tree{display:grid;grid-template-columns:minmax(0,260px) 1fr;gap:20px;align-items:center}
+@media (max-width:620px){.tree{grid-template-columns:1fr}}
+svg{width:100%;height:auto;display:block}
+.bulb{fill:#fff;opacity:.55}
+.on .bulb{opacity:1;animation:blink 1.2s infinite alternate}
+.on .bulb:nth-child(2n){fill:#e53935;animation-delay:.4s}
+.on .bulb:nth-child(3n){animation-delay:.8s}
+@keyframes blink{to{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.on .bulb{animation:none}}
+#wish{font-size:1.25rem;min-height:3.6em;margin:0}
+form{display:flex;gap:10px;flex-wrap:wrap}
+input{flex:1 1 200px;font:inherit;padding:10px 14px;border-radius:999px;border:2px solid var(--green);background:var(--bg);color:var(--text)}
+ul{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+li{display:flex;align-items:center;gap:10px;background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:8px 12px}
+li label{flex:1;cursor:pointer}
+li.done label{text-decoration:line-through;opacity:.6}
+li input[type=checkbox]{flex:none;width:20px;height:20px;accent-color:#c62828}
+li button{padding:4px 12px;background:var(--green)}
+.empty{opacity:.75}
+footer{text-align:center;padding:0 16px 32px;opacity:.8}
+</style>
+</head>
+<body>
+<header class="hero">
+  <canvas id="snow"></canvas>
+  <h1>Різдвяна скринька</h1>
+  <p>Запаліть гірлянду, отримайте побажання та складіть список подарунків.</p>
+  <div class="row" style="justify-content:center">
+    <button id="snowBtn" type="button">Вимкнути сніг</button>
+  </div>
+</header>
+
+<main>
+  <section>
+    <h2>До Різдва залишилось</h2>
+    <div class="count" id="count" aria-live="off">
+      <div><b id="d">0</b><span>днів</span></div>
+      <div><b id="h">0</b><span>годин</span></div>
+      <div><b id="m">0</b><span>хвилин</span></div>
+      <div><b id="s">0</b><span>секунд</span></div>
+    </div>
+    <p id="cmsg" style="margin:12px 0 0"></p>
+  </section>
+
+  <section>
+    <h2>Ялинка</h2>
+    <div class="tree">
+      <svg id="tree" viewBox="0 0 200 240" role="img" aria-label="Ялинка з гірляндою">
+        <rect x="88" y="196" width="24" height="34" fill="#c62828"/>
+        <polygon points="100,70 28,150 172,150" fill="#2e7d32"/>
+        <polygon points="100,40 38,115 162,115" fill="#388e3c"/>
+        <polygon points="100,150 14,206 186,206" fill="#1b5e20"/>
+        <polygon points="100,10 108,30 130,32 113,46 118,68 100,57 82,68 87,46 70,32 92,30" fill="#fff"/>
+        <g id="lights">
+          <circle class="bulb" cx="100" cy="62" r="5"/><circle class="bulb" cx="82" cy="92" r="5"/>
+          <circle class="bulb" cx="120" cy="100" r="5"/><circle class="bulb" cx="66" cy="132" r="5"/>
+          <circle class="bulb" cx="104" cy="128" r="5"/><circle class="bulb" cx="140" cy="136" r="5"/>
+          <circle class="bulb" cx="48" cy="184" r="5"/><circle class="bulb" cx="84" cy="172" r="5"/>
+          <circle class="bulb" cx="120" cy="180" r="5"/><circle class="bulb" cx="156" cy="190" r="5"/>
+        </g>
+      </svg>
+      <div>
+        <p id="lightMsg" style="margin:0 0 4px">Гірлянда вимкнена.</p>
+        <div class="row" style="margin-top:8px"><button id="lightBtn" type="button">Запалити гірлянду</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Побажання</h2>
+    <p id="wish">Натисніть кнопку, щоб отримати побажання.</p>
+    <div class="row"><button id="wishBtn" class="g" type="button">Нове побажання</button></div>
+  </section>
+
+  <section>
+    <h2>Список подарунків</h2>
+    <form id="form">
+      <input id="gift" type="text" placeholder="Що подарувати?" maxlength="60" aria-label="Назва подарунка" autocomplete="off">
+      <button type="submit">Додати</button>
+    </form>
+    <ul id="list"></ul>
+    <div class="row"><button id="clearBtn" class="g" type="button">Прибрати виконані</button></div>
+  </section>
+</main>
+<footer>З Різдвом Христовим! 🎄</footer>
+
+<script>
+(function(){
+  // Відлік
+  var $=function(id){return document.getElementById(id)};
+  function tick(){
+    var now=new Date(),y=now.getFullYear(),t=new Date(y,11,25);
+    var isDay=now.getMonth()===11&&now.getDate()===25;
+    if(!isDay&&now>t)t=new Date(y+1,11,25);
+    var diff=isDay?0:Math.max(0,t-now),s=Math.floor(diff/1000);
+    $("d").textContent=Math.floor(s/86400);
+    $("h").textContent=Math.floor(s%86400/3600);
+    $("m").textContent=Math.floor(s%3600/60);
+    $("s").textContent=s%60;
+    $("cmsg").textContent=isDay?"Сьогодні Різдво. Христос народився!":"Відлік іде до 25 грудня.";
+  }
+  tick();setInterval(tick,1000);
+
+  // Гірлянда
+  var lightsOn=false;
+  $("lightBtn").onclick=function(){
+    lightsOn=!lightsOn;
+    $("lights").classList.toggle("on",lightsOn);
+    $("lightBtn").textContent=lightsOn?"Вимкнути гірлянду":"Запалити гірлянду";
+    $("lightMsg").textContent=lightsOn?"Гірлянда світиться.":"Гірлянда вимкнена.";
+  };
+
+  // Побажання
+  var wishes=[
+    "Нехай у вашому домі буде тепло, світло і запах мандаринів.",
+    "Бажаю миру, здоров’я та зустрічей з тими, кого ви любите.",
+    "Нехай кутя вдається, а колядники приходять частіше.",
+    "Нехай цього року збудеться те, про що ви мовчки мріяли.",
+    "Бажаю спокійних вечорів, добрих новин і міцних обіймів.",
+    "Нехай Різдвяна зоря освітить вам дорогу на весь наступний рік.",
+    "Щиро бажаю радості, яка не закінчується разом зі святами."
+  ],last=-1;
+  $("wishBtn").onclick=function(){
+    var i;do{i=Math.floor(Math.random()*wishes.length)}while(i===last);
+    last=i;$("wish").textContent=wishes[i];
+  };
+
+  // Сніг
+  var cv=$("snow"),cx=cv.getContext("2d"),flakes=[],snowOn=true,W=0,H=0;
+  function size(){var r=cv.parentNode.getBoundingClientRect();W=cv.width=r.width;H=cv.height=r.height}
+  size();addEventListener("resize",size);
+  for(var k=0;k<70;k++)flakes.push({x:Math.random()*1000,y:Math.random()*400,r:Math.random()*2.5+1,v:Math.random()*.8+.4,o:Math.random()*Math.PI*2});
+  var calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  function frame(){
+    cx.clearRect(0,0,W,H);
+    if(snowOn){
+      cx.fillStyle="#fff";
+      flakes.forEach(function(f){
+        if(!calm){f.y+=f.v;f.o+=.02;f.x+=Math.sin(f.o)*.4}
+        if(f.y>H){f.y=-5;f.x=Math.random()*W}
+        cx.beginPath();cx.arc(f.x%W,f.y,f.r,0,7);cx.fill();
+      });
+    }
+    requestAnimationFrame(frame);
+  }
+  frame();
+  $("snowBtn").onclick=function(){
+    snowOn=!snowOn;
+    $("snowBtn").textContent=snowOn?"Вимкнути сніг":"Увімкнути сніг";
+  };
+
+  // Подарунки
+  var items=[{t:"Мандарини",d:false},{t:"Листівки для друзів",d:false}];
+  function render(){
+    var ul=$("list");ul.innerHTML="";
+    if(!items.length){var e=document.createElement("li");e.className="empty";e.textContent="Список порожній. Додайте перший подарунок.";ul.appendChild(e);return}
+    items.forEach(function(it,i){
+      var li=document.createElement("li");if(it.d)li.className="done";
+      var cb=document.createElement("input");cb.type="checkbox";cb.checked=it.d;cb.id="g"+i;
+      cb.onchange=function(){it.d=cb.checked;render()};
+      var lb=document.createElement("label");lb.htmlFor=cb.id;lb.textContent=it.t;
+      var bt=document.createElement("button");bt.type="button";bt.textContent="Видалити";
+      bt.onclick=function(){items.splice(i,1);render()};
+      li.appendChild(cb);li.appendChild(lb);li.appendChild(bt);ul.appendChild(li);
+    });
+  }
+  $("form").onsubmit=function(e){
+    e.preventDefault();
+    var v=$("gift").value.trim();
+    if(v){items.push({t:v,d:false});$("gift").value="";render()}
+    $("gift").focus();
+  };
+  $("clearBtn").onclick=function(){items=items.filter(function(x){return !x.d});render()};
+  render();
+})();
+</script>
+</body>
+</html>
